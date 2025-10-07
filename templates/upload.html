@@ -1,0 +1,250 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <title>CSV Upload</title>
+</head>
+<body>
+  <h2>Upload CSV File</h2>
+  <form id="uploadForm">
+    <input type="file" name="file" id="csvFile" accept=".csv" required>
+    <button type="submit">Upload</button>
+  </form>
+  <p id="status"></p>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('csvFile');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        status.textContent = "Please select a CSV file.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file); // 👈 name must be "file" to match Flask
+
+      status.textContent = "Uploading...";
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.json();
+        if (response.ok) {
+          status.textContent = result.message;
+        } else {
+          status.textContent = result.error || "Upload failed.";
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Error uploading file.";
+      }
+    });
+  </script>
+</body>
+</html> -->
+
+
+<!-- Krishna Code For -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>TOSS SOLUTIONS - Upload</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f2f2f2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .logo {
+      margin-bottom: 20px;
+    }
+
+    .logo img {
+      max-width: 100%;
+      height: 80px;
+    }
+
+    .upload-box {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      width: 360px;
+      text-align: center;
+      position: relative;
+    }
+
+    .upload-box h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      margin-bottom: 20px;
+    }
+
+    button[type="submit"] {
+      background-color: black;
+      color: white;
+      border: none;
+      padding: 10px 30px;
+      border-radius: 5px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #222;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    #loader {
+      margin-top: 15px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid black;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin-left: auto;
+      margin-right: auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="logo">
+    <img src="{{ url_for('static', filename='image3.png') }}" alt="TOSS Solutions Logo">
+  </div>
+
+  <div class="upload-box">
+    <h2>Upload Excel File (.xlsx, .xls, .csv):</h2>
+
+    <form id="uploadForm" onsubmit="return false;">
+      <input type="file" name="file" id="csvFile" accept=".csv,.xls,.xlsx" required><br>
+      <button type="submit">Upload</button>
+    </form>
+
+    <div id="loader"></div>
+    <p id="status">You have sent: None</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const status = document.getElementById('status');
+    const loader = document.getElementById('loader');
+
+    window.addEventListener('load', () => {
+      const lastStatus = localStorage.getItem('uploadStatus');
+      if (lastStatus) status.textContent = lastStatus;
+      loader.style.display = 'none';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('csvFile');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        status.textContent = "Please select a file.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      status.textContent = "Uploading...";
+      localStorage.setItem('uploadStatus', "Uploading...");
+      loader.style.display = "block";
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        /* for my stidio code*/
+         if (response.ok) {
+          const blob = await response.blob();
+          alert("File processed successfully. Downloading...");
+          // Force download of output.xlsx
+          const downloadLink = document.createElement("a");
+          downloadLink.href = URL.createObjectURL(blob);
+          downloadLink.download = "output.xlsx";
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+
+          status.textContent = "✅ File processed. Download started.";
+          localStorage.setItem('uploadStatus', "✅ File processed. Downloaded.");
+        } 
+
+        /* for sir Code*/
+        /*if (response.ok) {
+          status.textContent = "✅ File processed. Redirecting...";
+          localStorage.setItem('uploadStatus', "✅ File processed. Redirecting...");
+          setTimeout(() => {
+            window.location.href = "http://localhost/price_extractor_updated_v2/";
+          }, 1500); // wait 1.5 seconds before redirecting
+        }*/
+        else {
+          const data = await response.json();
+          const message = data.error || "Upload failed.";
+          status.textContent = message;
+          localStorage.setItem('uploadStatus', message);
+        }
+
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Error uploading file.";
+        localStorage.setItem('uploadStatus', "Error uploading file.");
+      } finally {
+        loader.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+
+</html>
